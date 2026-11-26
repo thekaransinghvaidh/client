@@ -34,8 +34,17 @@ const BlogsPage = () => {
             };
 
             const { data } = await api.get('/blogs', { params });
-            setBlogs(data.blogs || []);
-            setTotalPages(data.pages || 1);
+            if (Array.isArray(data.blogs) && data.blogs.length > 0) {
+                setBlogs(data.blogs);
+                setTotalPages(data.pages || 1);
+            } else {
+                const res = await fetch('/blogs-fallback.json');
+                if (res.ok) {
+                    const fallback = await res.json();
+                    setBlogs(fallback.blogs || []);
+                    setTotalPages(1);
+                }
+            }
             setLoading(false);
         } catch (err) {
             try {
