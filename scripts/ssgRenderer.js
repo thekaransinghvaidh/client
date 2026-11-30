@@ -689,27 +689,98 @@ ${renderNavigationHtml()}
 ${renderFooterHtml(products)}`;
 };
 
-const renderBlogDetailBodyHtml = (blog, products = []) => `
+const renderBlogDetailBodyHtml = (blog, products = []) => {
+    const toc = [];
+    let h2Idx = 0;
+    const rawContent = String(blog.content || `<p>${escapeHtml(blog.excerpt || '')}</p>`);
+    const processedContent = rawContent.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (full, attrs, inner) => {
+        const plainTitle = inner.replace(/<[^>]+>/g, '').trim();
+        if (!plainTitle) return full;
+        h2Idx++;
+        const id = plainTitle.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-') + '-' + h2Idx;
+        toc.push({ id, title: plainTitle });
+        return `<h2 id="${escapeHtml(id)}"${attrs}>${inner}</h2>`;
+    });
+
+    const leadSubtitle =
+        blog.excerpt && blog.excerpt.trim().split(/\s+/).length > 4
+            ? blog.excerpt
+            : blog.metaDescription || '';
+
+    return `
 ${renderNavigationHtml()}
-<main style="max-width:920px;margin:0 auto;padding:36px 24px;font-family:system-ui,-apple-system,sans-serif;color:#111827;">
-  <nav aria-label="Breadcrumb" style="font-size:14px;color:#6b7280;margin-bottom:20px;">
-    <a href="/" style="color:#065f46;text-decoration:none;">Home</a> &rsaquo;
-    <a href="/blogs" style="color:#065f46;text-decoration:none;">Ayurvedic Blogs</a> &rsaquo;
-    <span>${escapeHtml(blog.title)}</span>
-  </nav>
-  <article itemscope itemtype="https://schema.org/BlogPosting">
-    <header style="margin-bottom:28px;">
-      <p style="color:#065f46;font-weight:700;font-size:13px;text-transform:uppercase;">${escapeHtml(blog.category || 'Ayurvedic Care')}</p>
-      <h1 itemprop="headline" style="font-size:34px;font-weight:800;color:#0d2e1b;line-height:1.25;margin:8px 0 14px 0;">${escapeHtml(blog.title)}</h1>
-      <p style="font-size:14px;color:#6b7280;">By <strong itemprop="author">${escapeHtml(blog.author || 'Karan Singh Vaidh')}</strong> • ${escapeHtml(blog.readTime || '5 min read')}</p>
-      ${blog.coverImage ? `<img itemprop="image" src="${escapeHtml(blog.coverImage)}" alt="${escapeHtml(blog.title)}" style="width:100%;max-height:460px;object-fit:cover;border-radius:16px;margin-top:16px;" />` : ''}
-    </header>
-    <div itemprop="articleBody" style="font-size:17px;line-height:1.8;color:#1f2937;">
-      ${blog.content || `<p>${escapeHtml(blog.excerpt || '')}</p>`}
-    </div>
-  </article>
+<main class="min-h-screen bg-[#FDFBF7] font-sans pt-6 pb-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+    <nav aria-label="Breadcrumb" class="flex items-center justify-between text-xs font-semibold text-gray-500">
+      <a href="/blogs" class="inline-flex items-center gap-1.5 text-xs font-bold text-ayur-green bg-white px-3.5 py-1.5 rounded-full border border-gray-200">&larr; All Articles</a>
+      <div>
+        <a href="/" class="hover:text-ayur-green">Home</a> &rsaquo;
+        <a href="/blogs" class="hover:text-ayur-green">Blogs</a> &rsaquo;
+        <span class="text-ayur-green">${escapeHtml(blog.title)}</span>
+      </div>
+    </nav>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-start gap-8 lg:gap-12">
+    <article itemscope itemtype="https://schema.org/BlogPosting" class="flex-1 min-w-0 space-y-8">
+      <header class="space-y-5">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-4 py-1.5 bg-ayur-green/10 text-ayur-green text-xs font-bold rounded-full uppercase tracking-wider">
+            ${escapeHtml(blog.category || 'Ayurveda Care')}
+          </span>
+        </div>
+        <h1 itemprop="headline" class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 leading-tight">
+          ${escapeHtml(blog.title)}
+        </h1>
+        ${leadSubtitle ? `<p class="text-base sm:text-lg text-gray-600 leading-relaxed">${escapeHtml(leadSubtitle)}</p>` : ''}
+        <div class="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-gray-200/80 text-xs text-gray-600 font-medium">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-ayur-green text-white font-bold flex items-center justify-center">KS</div>
+            <div>
+              <span itemprop="author" class="font-bold text-gray-900 block">${escapeHtml(blog.author || 'Karan Singh Vaidh')}</span>
+              <span class="text-[11px] text-gray-400">Ayurveda Acharya · Ayurvedic Practitioner, Solan</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 text-gray-500">
+            <span>${escapeHtml(blog.readTime || '5 min read')}</span>
+          </div>
+        </div>
+      </header>
+
+      ${blog.coverImage && blog.coverImage !== '/logo.png' ? `
+      <div class="rounded-3xl overflow-hidden shadow-xl aspect-video bg-gray-100 border border-gray-100 max-h-[440px]">
+        <img itemprop="image" src="${escapeHtml(blog.coverImage)}" alt="${escapeHtml(blog.coverImageAlt || blog.title)}" class="w-full h-full object-cover" />
+      </div>` : ''}
+
+      <div itemprop="articleBody" class="ksv-article-prose bg-white p-6 sm:p-10 rounded-3xl border border-gray-100 shadow-sm">
+        ${processedContent}
+      </div>
+
+      <div class="bg-gradient-to-r from-ayur-green via-[#143d25] to-ayur-green p-8 sm:p-10 rounded-[2.5rem] text-white shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="space-y-2">
+          <h3 class="text-2xl font-serif font-bold italic !text-white" style="color:#FFFFFF;">Need Personalized Health Guidance?</h3>
+          <p class="text-xs sm:text-sm text-gray-200 font-light">Book a direct video/telephonic consultation with Dr. Karan Singh Vaidh.</p>
+        </div>
+        <div class="flex gap-3">
+          <a href="/book-appointment" class="px-6 py-3.5 bg-ayur-gold text-ayur-green font-bold text-xs rounded-xl">Book Appointment</a>
+          <a href="/ayurvedic-products" class="px-6 py-3.5 bg-white/10 text-white font-bold text-xs rounded-xl border border-white/20">Shop Medicine</a>
+        </div>
+      </div>
+    </article>
+
+    ${toc.length > 0 ? `
+    <aside class="ksv-side-track" style="width:300px;flex-shrink:0;">
+      <div class="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-gray-500 px-3 pb-3 mb-3 border-b border-gray-200">ON THIS PAGE</div>
+        <nav aria-label="Table of Contents">
+          ${toc.map((item) => `<a href="#${escapeHtml(item.id)}" class="ksv-toc-link">${escapeHtml(item.title)}</a>`).join('\n          ')}
+        </nav>
+      </div>
+    </aside>` : ''}
+  </div>
 </main>
 ${renderFooterHtml(products)}`;
+};
 
 const renderBlogsListBodyHtml = (blogs = [], products = []) => `
 ${renderNavigationHtml()}

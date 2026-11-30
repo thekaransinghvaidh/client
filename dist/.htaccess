@@ -76,6 +76,10 @@
   RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
   RewriteRule ^(.+?)/?$ /$1/index.html [L]
 
+  # Dynamic SSR fallback for any newly added blog post not yet in static dist/blog/<slug>/index.html
+  RewriteCond %{DOCUMENT_ROOT}/blog/$1/index.html !-f
+  RewriteRule ^(?:ayurvedic-)?blogs?/([^/]+)/?$ /blog-ssr.php?slug=$1 [L,QSA]
+
   # SPA fallback
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
