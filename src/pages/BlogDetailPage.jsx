@@ -595,13 +595,6 @@ const BlogDetailPage = () => {
                         </div>
                     )}
 
-                    {/* Short Excerpt / Clinical Takeaway Box */}
-                    {(blog.metaDescription || blog.excerpt) && (
-                        <div className="p-6 md:p-7 bg-white rounded-3xl border border-ayur-green/20 shadow-md shadow-ayur-green/5 text-gray-700 italic text-base leading-relaxed border-l-8 border-l-ayur-green">
-                            "{blog.metaDescription || blog.excerpt}"
-                        </div>
-                    )}
-
                     {/* Main Rendered Content */}
                     <div
                         className="ksv-article-prose bg-white p-6 sm:p-10 rounded-3xl border border-gray-100 shadow-sm"
