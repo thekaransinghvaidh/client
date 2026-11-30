@@ -17,10 +17,12 @@ const slugifyHeading = (text = '') =>
         .replace(/\s+/g, '-')
         .replace(/-+/g, '-');
 
-function transformBlogContent(rawHtml = '') {
-    if (!rawHtml) return { html: '', toc: [], disclaimer: '' };
+function transformBlogContent(rawHtml = '', structuredFaqs = []) {
+    if (!rawHtml && (!Array.isArray(structuredFaqs) || structuredFaqs.length === 0)) {
+        return { html: '', toc: [], disclaimer: '' };
+    }
 
-    let cleaned = rawHtml
+    let cleaned = String(rawHtml || '')
         .replace(/<\/p>\s*(?:<br\s*\/?>\s*)+/gi, '</p>\n')
         .replace(/<\/h([1-6])>\s*(?:<br\s*\/?>\s*)+/gi, '</h$1>\n')
         .replace(/(?:<br\s*\/?>\s*)+<h([1-6])/gi, '<h$1');
@@ -39,20 +41,52 @@ function transformBlogContent(rawHtml = '') {
         '$1<a href="$2">$2</a>'
     );
 
-    const faqSplitRegex = /<h[23][^>]*>\s*Frequently Asked Questions\s*<\/h[23]>/i;
-    if (faqSplitRegex.test(cleaned)) {
+    const validStructuredFaqs = Array.isArray(structuredFaqs)
+        ? structuredFaqs.filter((f) => f && f.question && String(f.question).trim() && f.answer && String(f.answer).trim())
+        : [];
+
+    const faqSplitRegex = /<h[23][^>]*>\s*Frequently Asked Questions(?:\s*\(FAQs?\))?\s*<\/h[23]>/i;
+    if (validStructuredFaqs.length > 0) {
+        const beforeFaq = faqSplitRegex.test(cleaned) ? cleaned.split(faqSplitRegex)[0] : cleaned;
+        const detailsHtml = validStructuredFaqs
+            .map(
+                (item, idx) => `
+<details ${idx === 0 ? 'open' : ''} class="ksv-faq-item">
+  <summary class="ksv-faq-summary">
+    <span>${item.question}</span>
+    <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+  </summary>
+  <div class="ksv-faq-body">
+    <p>${item.answer}</p>
+  </div>
+</details>`
+            )
+            .join('\n');
+
+        cleaned = `${beforeFaq}\n<h2>Frequently Asked Questions</h2>\n<div class="faq-accordions">${detailsHtml}</div>`;
+    } else if (faqSplitRegex.test(cleaned)) {
         const parts = cleaned.split(faqSplitRegex);
         const beforeFaq = parts[0];
         const faqRaw = parts.slice(1).join('');
 
-        const qaRegex = /<p>\s*<strong>\s*(?:\d+\.\s*)?([\s\S]*?)<\/strong>\s*<\/p>\s*<p>([\s\S]*?)<\/p>/gi;
         const faqItems = [];
+        const qaStrongRegex = /<p[^>]*>\s*<strong>\s*(?:\d+\.\s*)?([\s\S]*?)<\/strong>\s*<\/p>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
         let match;
-        while ((match = qaRegex.exec(faqRaw)) !== null) {
+        while ((match = qaStrongRegex.exec(faqRaw)) !== null) {
             faqItems.push({
                 q: match[1].replace(/<[^>]+>/g, '').trim(),
                 a: match[2].trim()
             });
+        }
+
+        if (faqItems.length === 0) {
+            const qaH3Regex = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+            while ((match = qaH3Regex.exec(faqRaw)) !== null) {
+                faqItems.push({
+                    q: match[1].replace(/<[^>]+>/g, '').trim(),
+                    a: match[2].trim()
+                });
+            }
         }
 
         if (faqItems.length > 0) {
@@ -147,7 +181,7 @@ const BlogDetailPage = () => {
             setRelatedBlogs(data.relatedBlogs || []);
 
             if (data.blog) {
-                document.title = `${data.blog.metaTitle || data.blog.title} | Dr. Karan Singh Vaidh`;
+                document.title = data.blog.metaTitle || data.blog.title;
                 const metaDesc = document.querySelector('meta[name="description"]');
                 if (metaDesc) {
                     metaDesc.setAttribute('content', data.blog.metaDescription || data.blog.excerpt);
@@ -173,8 +207,8 @@ const BlogDetailPage = () => {
     };
 
     const { html: processedHtml, toc, disclaimer } = useMemo(
-        () => transformBlogContent(blog?.content || ''),
-        [blog?.content]
+        () => transformBlogContent(blog?.content || '', blog?.faqs || []),
+        [blog?.content, blog?.faqs]
     );
 
     useEffect(() => {
@@ -319,7 +353,7 @@ const BlogDetailPage = () => {
     return (
         <div className="min-h-screen bg-[#FDFBF7] font-sans selection:bg-ayur-green/10 selection:text-ayur-green pt-6 pb-20">
             <SEO
-                title={`${blog.metaTitle || blog.title} | Dr. Karan Singh Vaidh`}
+                title={blog.metaTitle || blog.title}
                 description={blog.metaDescription || blog.excerpt}
                 url={`/blog/${blog.slug || slug}`}
                 exact={true}
@@ -519,12 +553,6 @@ const BlogDetailPage = () => {
                             {blog.title}
                         </h1>
 
-                        {leadSubtitle && (
-                            <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
-                                {leadSubtitle}
-                            </p>
-                        )}
-
                         {/* Meta Bar */}
                         <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-gray-200/80 text-xs text-gray-600 font-medium">
                             <div className="flex items-center gap-3">
@@ -572,6 +600,13 @@ const BlogDetailPage = () => {
                                 }}
                             />
                         </div>
+                    )}
+
+                    {/* Short Excerpt / Summary Below Cover Image */}
+                    {leadSubtitle && (
+                        <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
+                            {leadSubtitle}
+                        </p>
                     )}
 
                     {/* Mobile Collapsible Table of Contents (<= 900px) */}

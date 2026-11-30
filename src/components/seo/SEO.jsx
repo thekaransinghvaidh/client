@@ -23,12 +23,26 @@ const SEO = ({ title, description, url, image, keywords, children, exact = false
       });
     }
     const descriptions = document.head.querySelectorAll('meta[name="description"]');
-    if (descriptions.length > 1) {
+    if (descriptions.length > 0) {
       descriptions.forEach((el, idx) => {
-        if (idx < descriptions.length - 1) el.remove();
+        if (idx === 0) {
+          el.setAttribute('content', siteDesc);
+        } else {
+          el.remove();
+        }
       });
     }
-  }, [siteTitle, siteDesc]);
+    const canonicals = document.head.querySelectorAll('link[rel="canonical"]');
+    if (canonicals.length > 0) {
+      canonicals.forEach((el, idx) => {
+        if (idx === 0) {
+          el.setAttribute('href', siteUrl);
+        } else {
+          el.remove();
+        }
+      });
+    }
+  }, [siteTitle, siteDesc, siteUrl]);
 
   return (
     <Helmet>

@@ -54,7 +54,7 @@ if (!$blog) {
 }
 
 $siteUrl = 'https://thekaransinghvaidh.com';
-$title = (!empty($blog['metaTitle']) ? $blog['metaTitle'] : $blog['title']) . ' | Dr. Karan Singh Vaidh';
+$title = !empty($blog['metaTitle']) ? $blog['metaTitle'] : $blog['title'];
 $desc = !empty($blog['metaDescription']) ? $blog['metaDescription'] : (!empty($blog['excerpt']) ? $blog['excerpt'] : $blog['title']);
 $canonical = $siteUrl . '/blog/' . $blog['slug'];
 $ogImage = !empty($blog['coverImage']) ? $blog['coverImage'] : ($siteUrl . '/logo.png');

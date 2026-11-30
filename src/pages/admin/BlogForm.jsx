@@ -11,6 +11,146 @@ import ImageKitUpload from '../../components/common/ImageKitUpload';
 const REMOTE_SERVER_ORIGIN = 'https://server-pevq.onrender.com';
 const IK_PUBLIC_KEY = 'public_4c8twCaRhq67pmSzubBwraeuJvQ=';
 
+const slugifyHeading = (text = '') =>
+    String(text)
+        .toLowerCase()
+        .replace(/<[^>]+>/g, '')
+        .trim()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+
+function transformPreviewBlogContent(rawHtml = '', structuredFaqs = []) {
+    if (!rawHtml && (!Array.isArray(structuredFaqs) || structuredFaqs.length === 0)) {
+        return { html: '', toc: [], disclaimer: '' };
+    }
+
+    let cleaned = String(rawHtml || '')
+        .replace(/<\/p>\s*(?:<br\s*\/?>\s*)+/gi, '</p>\n')
+        .replace(/<\/h([1-6])>\s*(?:<br\s*\/?>\s*)+/gi, '</h$1>\n')
+        .replace(/(?:<br\s*\/?>\s*)+<h([1-6])/gi, '<h$1');
+
+    let disclaimer = '';
+    cleaned = cleaned.replace(
+        /<p>\s*<strong>\s*Medical disclaimer:\s*<\/strong>([\s\S]*?)<\/p>/i,
+        (_, text) => {
+            disclaimer = text.trim();
+            return '';
+        }
+    );
+
+    const validStructuredFaqs = Array.isArray(structuredFaqs)
+        ? structuredFaqs.filter((f) => f && f.question && String(f.question).trim() && f.answer && String(f.answer).trim())
+        : [];
+
+    const faqSplitRegex = /<h[23][^>]*>\s*Frequently Asked Questions(?:\s*\(FAQs?\))?\s*<\/h[23]>/i;
+    if (validStructuredFaqs.length > 0) {
+        const beforeFaq = faqSplitRegex.test(cleaned) ? cleaned.split(faqSplitRegex)[0] : cleaned;
+        const detailsHtml = validStructuredFaqs
+            .map(
+                (item, idx) => `
+<details ${idx === 0 ? 'open' : ''} class="ksv-faq-item">
+  <summary class="ksv-faq-summary">
+    <span>${item.question}</span>
+    <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+  </summary>
+  <div class="ksv-faq-body">
+    <p>${item.answer}</p>
+  </div>
+</details>`
+            )
+            .join('\n');
+
+        cleaned = `${beforeFaq}\n<h2>Frequently Asked Questions</h2>\n<div class="faq-accordions">${detailsHtml}</div>`;
+    } else if (faqSplitRegex.test(cleaned)) {
+        const parts = cleaned.split(faqSplitRegex);
+        const beforeFaq = parts[0];
+        const faqRaw = parts.slice(1).join('');
+
+        const faqItems = [];
+        const qaStrongRegex = /<p[^>]*>\s*<strong>\s*(?:\d+\.\s*)?([\s\S]*?)<\/strong>\s*<\/p>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+        let match;
+        while ((match = qaStrongRegex.exec(faqRaw)) !== null) {
+            faqItems.push({
+                q: match[1].replace(/<[^>]+>/g, '').trim(),
+                a: match[2].trim()
+            });
+        }
+
+        if (faqItems.length === 0) {
+            const qaH3Regex = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+            while ((match = qaH3Regex.exec(faqRaw)) !== null) {
+                faqItems.push({
+                    q: match[1].replace(/<[^>]+>/g, '').trim(),
+                    a: match[2].trim()
+                });
+            }
+        }
+
+        if (faqItems.length > 0) {
+            const detailsHtml = faqItems
+                .map(
+                    (item, idx) => `
+<details ${idx === 0 ? 'open' : ''} class="ksv-faq-item">
+  <summary class="ksv-faq-summary">
+    <span>${item.q}</span>
+    <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+  </summary>
+  <div class="ksv-faq-body">
+    <p>${item.a}</p>
+  </div>
+</details>`
+                )
+                .join('\n');
+
+            cleaned = `${beforeFaq}\n<h2>Frequently Asked Questions</h2>\n<div class="faq-accordions">${detailsHtml}</div>`;
+        }
+    }
+
+    cleaned = cleaned.replace(
+        /(?:<p>\s*[•·]\s*[\s\S]*?<\/p>\s*)+/gi,
+        (block) => {
+            const items = [];
+            const itemRe = /<p>\s*[•·]\s*([\s\S]*?)<\/p>/gi;
+            let m;
+            while ((m = itemRe.exec(block)) !== null) {
+                items.push(`<li>${m[1].trim()}</li>`);
+            }
+            return items.length > 0 ? `<ul>\n${items.join('\n')}\n</ul>\n` : block;
+        }
+    );
+
+    cleaned = cleaned.replace(
+        /(?:<p>\s*\d+\.\s+[\s\S]*?<\/p>\s*){2,}/gi,
+        (block) => {
+            const items = [];
+            const itemRe = /<p>\s*\d+\.\s+([\s\S]*?)<\/p>/gi;
+            let m;
+            while ((m = itemRe.exec(block)) !== null) {
+                items.push(`<li>${m[1].trim()}</li>`);
+            }
+            return items.length > 0 ? `<ol>\n${items.join('\n')}\n</ol>\n` : block;
+        }
+    );
+
+    cleaned = cleaned.replace(/<table(?![^>]*class=)/gi, '<table class="tbl"');
+
+    const toc = [];
+    let h2Index = 0;
+    cleaned = cleaned.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (full, attrs, inner) => {
+        const plainTitle = inner.replace(/<[^>]+>/g, '').trim();
+        if (!plainTitle) return full;
+        h2Index++;
+        const idMatch = attrs.match(/id=["']([^"']+)["']/i);
+        const id = idMatch ? idMatch[1] : `${slugifyHeading(plainTitle) || 'section'}-${h2Index}`;
+        toc.push({ id, title: plainTitle });
+        if (idMatch) return full;
+        return `<h2 id="${id}"${attrs}>${inner}</h2>`;
+    });
+
+    return { html: cleaned, toc, disclaimer };
+}
+
 async function uploadImageUniversal(file) {
     // 1. Primary: Direct upload to ImageKit CDN using Render server's real NTP clock auth
     try {
@@ -98,6 +238,7 @@ const BlogForm = () => {
     const [metaDescription, setMetaDescription] = useState('');
     const [keywords, setKeywords] = useState('Ayurveda, Health Care, Chronic Disease Care');
     const [customSchema, setCustomSchema] = useState('');
+    const [faqs, setFaqs] = useState([{ question: '', answer: '' }]);
 
     const categoriesList = [
         'Ayurveda Care',
@@ -140,6 +281,34 @@ const BlogForm = () => {
             setMetaTitle(blog.metaTitle || '');
             setMetaDescription(blog.metaDescription || '');
             setCustomSchema(blog.customSchema || '');
+            if (Array.isArray(blog.faqs) && blog.faqs.length > 0) {
+                setFaqs(blog.faqs.map((f) => ({ question: f.question || '', answer: f.answer || '' })));
+            } else {
+                const rawHtml = String(blog.content || '');
+                const faqSplitRegex = /<h[23][^>]*>\s*Frequently Asked Questions(?:\s*\(FAQs?\))?\s*<\/h[23]>/i;
+                const extracted = [];
+                if (faqSplitRegex.test(rawHtml)) {
+                    const faqSection = rawHtml.split(faqSplitRegex).slice(1).join('');
+                    let m;
+                    const re1 = /<p[^>]*>\s*<strong>\s*(?:\d+\.\s*)?([\s\S]*?)<\/strong>\s*<\/p>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+                    while ((m = re1.exec(faqSection)) !== null) {
+                        extracted.push({
+                            question: m[1].replace(/<[^>]+>/g, '').trim(),
+                            answer: m[2].replace(/<[^>]+>/g, '').trim()
+                        });
+                    }
+                    if (extracted.length === 0) {
+                        const re2 = /<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+                        while ((m = re2.exec(faqSection)) !== null) {
+                            extracted.push({
+                                question: m[1].replace(/<[^>]+>/g, '').trim(),
+                                answer: m[2].replace(/<[^>]+>/g, '').trim()
+                            });
+                        }
+                    }
+                }
+                setFaqs(extracted.length > 0 ? extracted : [{ question: '', answer: '' }]);
+            }
 
             if (blog.tags && Array.isArray(blog.tags)) {
                 setTags(blog.tags.join(', '));
@@ -286,6 +455,23 @@ const BlogForm = () => {
         setBlogImages((prev) => prev.filter((_, idx) => idx !== index));
     };
 
+    const addFaqItem = () => {
+        setFaqs((prev) => [...prev, { question: '', answer: '' }]);
+    };
+
+    const updateFaqItem = (index, field, value) => {
+        setFaqs((prev) =>
+            prev.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
+        );
+    };
+
+    const removeFaqItem = (index) => {
+        setFaqs((prev) => {
+            const next = prev.filter((_, idx) => idx !== index);
+            return next.length > 0 ? next : [{ question: '', answer: '' }];
+        });
+    };
+
     // Quick formatting helper inside editor textarea
     const insertFormatting = (tagStart, tagEnd = '') => {
         const textarea = document.getElementById('blog-content-textarea');
@@ -359,7 +545,13 @@ const BlogForm = () => {
             metaTitle: metaTitle.trim() || title.trim(),
             metaDescription: metaDescription.trim() || excerpt.trim(),
             keywords,
-            customSchema: customSchema.trim()
+            customSchema: customSchema.trim(),
+            faqs: faqs
+                .filter((f) => f && f.question && f.question.trim() && f.answer && f.answer.trim())
+                .map((f) => ({
+                    question: f.question.trim(),
+                    answer: f.answer.trim()
+                }))
         };
 
         try {
@@ -853,6 +1045,88 @@ const BlogForm = () => {
                                 )}
                             </div>
 
+                            {/* Card 2C: Easy Frequently Asked Questions (FAQs) Builder */}
+                            <div className="bg-white p-8 rounded-[2.5rem] shadow-xl shadow-gray-200/40 border border-gray-100 space-y-6">
+                                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-gray-50">
+                                    <div>
+                                        <h3 className="text-lg font-serif font-bold text-gray-900 italic">
+                                            Frequently Asked Questions (FAQs)
+                                        </h3>
+                                        <p className="text-xs text-gray-400 mt-0.5">
+                                            Simply enter the Question and Answer below. Click &ldquo;+ Add New FAQ&rdquo; to add more FAQs.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={addFaqItem}
+                                        className="px-4 py-2.5 bg-ayur-green text-white rounded-xl text-xs font-bold flex items-center gap-1.5 hover:bg-ayur-olive transition-colors shadow-sm"
+                                    >
+                                        <Plus size={14} />
+                                        <span>+ Add New FAQ</span>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-4">
+                                    {faqs.map((faq, idx) => (
+                                        <div
+                                            key={idx}
+                                            className="p-5 bg-gray-50 rounded-2xl border border-gray-200/80 space-y-3"
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-xs font-bold text-ayur-green uppercase tracking-wider">
+                                                    FAQ #{idx + 1}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeFaqItem(idx)}
+                                                    className="px-2.5 py-1 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1"
+                                                >
+                                                    <Trash2 size={12} />
+                                                    <span>Remove</span>
+                                                </button>
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block px-1">
+                                                    Question
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g. Is Ayurveda only about taking herbs?"
+                                                    value={faq.question}
+                                                    onChange={(e) => updateFaqItem(idx, 'question', e.target.value)}
+                                                    className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:ring-2 focus:ring-ayur-green/20 transition-all"
+                                                />
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block px-1">
+                                                    Answer
+                                                </label>
+                                                <textarea
+                                                    rows="3"
+                                                    placeholder="e.g. No. Herbs are only one part. Ayurveda gives equal importance to diet, daily routine, seasonal habits, sleep, exercise and a calm mind."
+                                                    value={faq.answer}
+                                                    onChange={(e) => updateFaqItem(idx, 'answer', e.target.value)}
+                                                    className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:ring-2 focus:ring-ayur-green/20 transition-all"
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="pt-1">
+                                    <button
+                                        type="button"
+                                        onClick={addFaqItem}
+                                        className="w-full py-3 bg-emerald-50/70 hover:bg-emerald-100/70 text-ayur-green border border-dashed border-ayur-green/40 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                                    >
+                                        <Plus size={15} />
+                                        <span>+ Add Another FAQ Question &amp; Answer</span>
+                                    </button>
+                                </div>
+                            </div>
+
                             {/* Card 3: SEO Meta Configuration */}
                             <div className="bg-white p-8 rounded-[2.5rem] shadow-xl shadow-gray-200/40 border border-gray-100 space-y-6">
                                 <div className="flex items-center gap-3 pb-4 border-b border-gray-50">
@@ -1122,44 +1396,283 @@ const BlogForm = () => {
                         </div>
                     </div>
                 ) : (
-                    /* Live Preview Tab */
-                    <div className="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl shadow-gray-200/40 border border-gray-100 max-w-4xl mx-auto space-y-8">
-                        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-ayur-green/10 text-ayur-green rounded-full text-xs font-bold uppercase tracking-wider">
-                            {category === 'Custom' ? customCategory || 'General' : category}
-                        </div>
+                    /* Live Reader Preview Tab — Exact 1:1 Match with Public BlogDetailPage */
+                    (() => {
+                        const { html: previewHtml, toc: previewToc, disclaimer: previewDisclaimer } =
+                            transformPreviewBlogContent(content, faqs);
+                        const previewSubtitle =
+                            excerpt && excerpt.trim().split(/\s+/).length > 4
+                                ? excerpt
+                                : metaDescription || excerpt || '';
+                        const previewCategory = category === 'Custom' ? customCategory || 'General' : category;
 
-                        <h1 className="text-3xl md:text-5xl font-serif font-bold text-gray-900 leading-tight">
-                            {title || 'Untitled Article Header'}
-                        </h1>
+                        return (
+                            <div className="bg-[#FDFBF7] rounded-[2.5rem] border border-gray-200/80 p-6 sm:p-10 shadow-inner">
+                                <style>{`
+                                    .ksv-article-prose h2 {
+                                        font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+                                        font-size: 1.75rem;
+                                        line-height: 1.3;
+                                        color: #1E4D2B;
+                                        margin: 2.5rem 0 0.9rem;
+                                        font-weight: 700;
+                                        scroll-margin-top: 100px;
+                                    }
+                                    .ksv-article-prose h3 {
+                                        font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+                                        font-size: 1.35rem;
+                                        line-height: 1.35;
+                                        color: #1E4D2B;
+                                        margin: 1.8rem 0 0.6rem;
+                                        font-weight: 700;
+                                    }
+                                    .ksv-article-prose p {
+                                        font-size: 1.0625rem;
+                                        line-height: 1.8;
+                                        margin: 0 0 1.15rem;
+                                        color: #374151;
+                                    }
+                                    .ksv-article-prose ul, .ksv-article-prose ol {
+                                        font-size: 1.0625rem;
+                                        line-height: 1.75;
+                                        margin: 0 0 1.35rem;
+                                        padding-left: 1.5rem;
+                                        color: #374151;
+                                    }
+                                    .ksv-article-prose ul { list-style-type: disc; }
+                                    .ksv-article-prose ol { list-style-type: decimal; }
+                                    .ksv-article-prose li { margin-bottom: 0.5rem; }
+                                    .ksv-article-prose strong { color: #111827; font-weight: 700; }
+                                    .ksv-article-prose a { color: #1E4D2B; text-decoration: underline; font-weight: 600; }
+                                    .ksv-article-prose img {
+                                        max-width: 100%;
+                                        height: auto;
+                                        border-radius: 1rem;
+                                        margin: 1.5rem 0;
+                                        display: block;
+                                    }
+                                    .ksv-article-prose .tbl {
+                                        width: 100%;
+                                        border-collapse: collapse;
+                                        font-size: 0.95rem;
+                                        line-height: 1.5;
+                                        margin: 1.5rem 0 2rem;
+                                        border-radius: 0.75rem;
+                                        overflow: hidden;
+                                        border: 1px solid #E5E7EB;
+                                    }
+                                    .ksv-article-prose .tbl th {
+                                        background: #1E4D2B;
+                                        color: #FFFFFF;
+                                        text-align: left;
+                                        padding: 12px 16px;
+                                        font-weight: 600;
+                                    }
+                                    .ksv-article-prose .tbl td {
+                                        padding: 12px 16px;
+                                        border-bottom: 1px solid #E5E7EB;
+                                        vertical-align: top;
+                                        background: #FFFFFF;
+                                    }
+                                    .ksv-article-prose .tbl tr:nth-child(even) td {
+                                        background: #F9FAFB;
+                                    }
+                                    .ksv-faq-item {
+                                        background: #FFFFFF;
+                                        border: 1px solid #E5E7EB;
+                                        border-radius: 1rem;
+                                        padding: 1rem 1.25rem;
+                                        margin-bottom: 0.75rem;
+                                    }
+                                    .ksv-faq-summary {
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        gap: 1rem;
+                                        font-weight: 700;
+                                        font-size: 1.05rem;
+                                        color: #111827;
+                                        cursor: pointer;
+                                        list-style: none;
+                                    }
+                                    .ksv-faq-summary::-webkit-details-marker { display: none; }
+                                    details[open] .chev { transform: rotate(180deg); }
+                                    .ksv-faq-body {
+                                        margin-top: 0.75rem;
+                                        padding-top: 0.75rem;
+                                        border-top: 1px solid #F3F4F6;
+                                        font-size: 1rem;
+                                        line-height: 1.7;
+                                        color: #4B5563;
+                                    }
+                                    .ksv-faq-body p { margin: 0 !important; }
+                                    .ksv-toc-link {
+                                        display: block;
+                                        padding: 8px 12px;
+                                        border-radius: 10px;
+                                        text-decoration: none !important;
+                                        color: #4B5563;
+                                        font-size: 14px;
+                                        line-height: 1.45;
+                                        transition: background 0.15s, color 0.15s;
+                                        margin-bottom: 4px;
+                                    }
+                                    .ksv-toc-link:hover {
+                                        background: #F3F4F6;
+                                        color: #1E4D2B;
+                                    }
+                                    .ksv-toc-link.active {
+                                        background: #E3EED5;
+                                        color: #1E4D2B;
+                                        font-weight: 700;
+                                    }
+                                `}</style>
 
-                        <div className="flex items-center gap-4 text-xs font-medium text-gray-500 pb-6 border-b border-gray-100">
-                            <span className="font-bold text-ayur-green">{author}</span>
-                            <span>•</span>
-                            <span>{readTime}</span>
-                            <span>•</span>
-                            <span>{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
-                        </div>
+                                <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start gap-8 lg:gap-12">
+                                    {/* Left Column: Main Article */}
+                                    <article className="flex-1 min-w-0 space-y-8">
+                                        <header className="space-y-5">
+                                            <div className="flex flex-wrap items-center gap-3">
+                                                <span className="px-4 py-1.5 bg-ayur-green/10 text-ayur-green text-xs font-bold rounded-full uppercase tracking-wider">
+                                                    {previewCategory}
+                                                </span>
+                                                {isFeatured && (
+                                                    <span className="px-4 py-1.5 bg-ayur-gold text-white text-xs font-bold rounded-full uppercase tracking-wider shadow-sm">
+                                                        Featured Insights
+                                                    </span>
+                                                )}
+                                            </div>
 
-                        {coverImage && (
-                            <div className="rounded-3xl overflow-hidden shadow-lg aspect-video bg-gray-100">
-                                <img
-                                    src={coverImage}
-                                    alt="Cover"
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => (e.target.src = '/logo.png')}
-                                />
+                                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 leading-tight">
+                                                {title || 'Untitled Article Header'}
+                                            </h1>
+
+                                            <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-gray-200/80 text-xs text-gray-600 font-medium">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-full bg-ayur-green text-white font-bold flex items-center justify-center shadow-md">
+                                                        KS
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="font-bold text-gray-900">{author || 'Karan Singh Vaidh'}</span>
+                                                        <span className="text-[11px] text-gray-400">Ayurveda Acharya · Ayurvedic Practitioner, Solan</span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex flex-wrap items-center gap-4 text-gray-500">
+                                                    <span>
+                                                        {new Date().toLocaleDateString('en-US', {
+                                                            month: 'long',
+                                                            day: 'numeric',
+                                                            year: 'numeric'
+                                                        })}
+                                                    </span>
+                                                    <span>•</span>
+                                                    <span>{readTime || '5 min read'}</span>
+                                                </div>
+                                            </div>
+                                        </header>
+
+                                        {coverImage && coverImage !== '/logo.png' && (
+                                            <div className="rounded-3xl overflow-hidden shadow-xl aspect-video bg-gray-100 border border-gray-100 max-h-[440px]">
+                                                <img
+                                                    src={coverImage.startsWith('/uploads/') ? `${REMOTE_SERVER_ORIGIN}${coverImage}` : coverImage}
+                                                    alt={coverImageAlt || title || 'Cover'}
+                                                    className="w-full h-full object-cover"
+                                                    onError={(e) => (e.target.src = '/logo.png')}
+                                                />
+                                            </div>
+                                        )}
+
+                                        {previewSubtitle && (
+                                            <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
+                                                {previewSubtitle}
+                                            </p>
+                                        )}
+
+                                        <div
+                                            className="ksv-article-prose bg-white p-6 sm:p-10 rounded-3xl border border-gray-100 shadow-sm"
+                                            dangerouslySetInnerHTML={{
+                                                __html: previewHtml || '<p>Article body preview will render here...</p>'
+                                            }}
+                                        />
+
+                                        {Array.isArray(blogImages) &&
+                                            blogImages.filter((img) => img && img.url && !(content || '').includes(img.url)).length > 0 && (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                                    {blogImages
+                                                        .filter((img) => img && img.url && !(content || '').includes(img.url))
+                                                        .map((img, idx) => (
+                                                            <figure
+                                                                key={idx}
+                                                                className="bg-white p-3 rounded-3xl border border-gray-100 shadow-sm overflow-hidden"
+                                                            >
+                                                                <img
+                                                                    src={img.url.startsWith('/uploads/') ? `${REMOTE_SERVER_ORIGIN}${img.url}` : img.url}
+                                                                    alt={img.alt || title}
+                                                                    className="w-full h-64 object-cover rounded-2xl"
+                                                                />
+                                                                {img.caption && (
+                                                                    <figcaption className="text-xs text-gray-500 text-center mt-2 italic">
+                                                                        {img.caption}
+                                                                    </figcaption>
+                                                                )}
+                                                            </figure>
+                                                        ))}
+                                                </div>
+                                            )}
+
+                                        <div className="bg-white border border-gray-200 rounded-2xl p-5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                            <strong className="text-gray-900">Medical Disclaimer: </strong>
+                                            {previewDisclaimer ||
+                                                'This article gives general Ayurvedic educational information only. It does not replace personalised medical advice, diagnosis, or treatment. Consult a qualified healthcare professional before starting any herbal product.'}
+                                        </div>
+
+                                        <div className="bg-gradient-to-r from-ayur-green via-[#143d25] to-ayur-green p-8 sm:p-10 rounded-[2.5rem] text-white shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-6">
+                                            <div className="space-y-2 text-center sm:text-left">
+                                                <h3 className="text-2xl font-serif font-bold italic !text-white" style={{ color: '#FFFFFF' }}>
+                                                    Need Personalized Health Guidance?
+                                                </h3>
+                                                <p className="text-xs sm:text-sm text-gray-200 font-light">
+                                                    Book a direct video/telephonic consultation with Dr. Karan Singh Vaidh.
+                                                </p>
+                                            </div>
+
+                                            <div className="flex flex-wrap justify-center gap-3 flex-shrink-0">
+                                                <span className="px-6 py-3.5 bg-ayur-gold text-ayur-green font-bold text-xs rounded-xl shadow-md">
+                                                    Book Appointment
+                                                </span>
+                                                <span className="px-6 py-3.5 bg-white/10 text-white font-bold text-xs rounded-xl border border-white/20">
+                                                    Shop Medicine
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </article>
+
+                                    {/* Right Column: "ON THIS PAGE" Table of Contents Preview */}
+                                    {previewToc.length > 0 && (
+                                        <aside className="w-full lg:w-[300px] flex-shrink-0 lg:sticky lg:top-24">
+                                            <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-sm">
+                                                <div className="text-xs font-bold uppercase tracking-wider text-gray-500 px-3 pb-3 mb-3 border-b border-gray-200">
+                                                    ON THIS PAGE
+                                                </div>
+                                                <nav aria-label="Table of Contents Preview">
+                                                    {previewToc.map((item, idx) => (
+                                                        <a
+                                                            key={item.id}
+                                                            href={`#${item.id}`}
+                                                            className={`ksv-toc-link ${idx === 0 ? 'active' : ''}`}
+                                                        >
+                                                            {item.title}
+                                                        </a>
+                                                    ))}
+                                                </nav>
+                                            </div>
+                                        </aside>
+                                    )}
+                                </div>
                             </div>
-                        )}
-
-                        <div className="p-6 bg-ayur-beige/10 rounded-2xl border border-ayur-beige/30 italic text-gray-700 text-base leading-relaxed">
-                            "{excerpt || 'Short excerpt will appear here...'}"
-                        </div>
-
-                        <div
-                            className="prose prose-lg max-w-none text-gray-800 leading-relaxed font-sans space-y-4"
-                            dangerouslySetInnerHTML={{ __html: content || '<p>Article body preview will render here...</p>' }}
-                        />
-                    </div>
+                        );
+                    })()
                 )}
 
                 {/* Sticky Action Footer */}

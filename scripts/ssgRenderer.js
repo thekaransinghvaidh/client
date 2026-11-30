@@ -732,7 +732,6 @@ ${renderNavigationHtml()}
         <h1 itemprop="headline" class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-gray-900 leading-tight">
           ${escapeHtml(blog.title)}
         </h1>
-        ${leadSubtitle ? `<p class="text-base sm:text-lg text-gray-600 leading-relaxed">${escapeHtml(leadSubtitle)}</p>` : ''}
         <div class="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-gray-200/80 text-xs text-gray-600 font-medium">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-ayur-green text-white font-bold flex items-center justify-center">KS</div>
@@ -751,6 +750,8 @@ ${renderNavigationHtml()}
       <div class="rounded-3xl overflow-hidden shadow-xl aspect-video bg-gray-100 border border-gray-100 max-h-[440px]">
         <img itemprop="image" src="${escapeHtml(blog.coverImage)}" alt="${escapeHtml(blog.coverImageAlt || blog.title)}" class="w-full h-full object-cover" />
       </div>` : ''}
+
+      ${leadSubtitle ? `<p class="text-base sm:text-lg text-gray-600 leading-relaxed">${escapeHtml(leadSubtitle)}</p>` : ''}
 
       <div itemprop="articleBody" class="ksv-article-prose bg-white p-6 sm:p-10 rounded-3xl border border-gray-100 shadow-sm">
         ${processedContent}
@@ -965,7 +966,7 @@ export function renderRouteToHtml(templateHtml, rawPath, { products = [], blogs 
         const slug = normalizedPath.replace(/^\/(ayurvedic-)?blogs?\//, '').replace(/\/+$/, '');
         const blog = blogs.find(b => b.slug === slug || String(b._id) === slug) || blogs[0];
         if (blog) {
-            title = `${blog.metaTitle || blog.title} | Dr. Karan Singh Vaidh`;
+            title = blog.metaTitle || blog.title;
             description = blog.metaDescription || blog.excerpt || blog.title;
             keywords = Array.isArray(blog.keywords) ? blog.keywords.join(', ') : (Array.isArray(blog.tags) ? blog.tags.join(', ') : 'Ayurveda, Health Care');
             canonicalPath = `/blog/${blog.slug}`;
