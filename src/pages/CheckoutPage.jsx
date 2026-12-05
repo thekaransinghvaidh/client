@@ -14,6 +14,7 @@ const CheckoutPage = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('COD'); // 'COD' or 'RAZORPAY'
+    const [formError, setFormError] = useState('');
     const isRedirecting = useRef(false);
 
     const [form, setForm] = useState({
@@ -60,6 +61,7 @@ const CheckoutPage = () => {
     const total = getCartTotal();
 
     const handleChange = (e) => {
+        if (formError) setFormError('');
         setForm({ ...form, [e.target.name]: e.target.value });
     };
 
@@ -134,6 +136,9 @@ const CheckoutPage = () => {
                 }
             };
 
+            if (!window.Razorpay) {
+                throw new Error('Payment gateway is still loading. Please wait 2 seconds and try again.');
+            }
             const rzp = new window.Razorpay(options);
             rzp.open();
         } catch (error) {
@@ -146,7 +151,31 @@ const CheckoutPage = () => {
     };
 
     const placeOrderHandler = async (e) => {
-        e.preventDefault();
+        if (e && e.preventDefault) e.preventDefault();
+        setFormError('');
+
+        const requiredFields = [
+            { key: 'name', label: 'Full Name' },
+            { key: 'phone', label: 'Phone Number' },
+            { key: 'email', label: 'Email Address' },
+            { key: 'address', label: 'Full Address' },
+            { key: 'city', label: 'City' },
+            { key: 'postalCode', label: 'Pincode' },
+            { key: 'state', label: 'State' }
+        ];
+
+        for (const field of requiredFields) {
+            if (!String(form[field.key] || '').trim()) {
+                setFormError(`Please enter your ${field.label}.`);
+                const el = document.querySelector(`[name="${field.key}"]`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.focus();
+                }
+                return;
+            }
+        }
+
         setLoading(true);
 
         const orderData = {
@@ -312,11 +341,17 @@ const CheckoutPage = () => {
                                 </div>
                             </div>
 
+                            {formError && (
+                                <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-lg">
+                                    {formError}
+                                </div>
+                            )}
+
                             <button
-                                type="submit"
-                                form="checkout-form"
+                                type="button"
+                                onClick={placeOrderHandler}
                                 disabled={loading || authLoading}
-                                className={`w-full bg-emerald-800 text-white py-4 rounded-lg font-bold hover:bg-emerald-900 transition flex items-center justify-center gap-2 ${loading || authLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                className={`w-full bg-emerald-800 text-white py-4 rounded-lg font-bold hover:bg-emerald-900 transition flex items-center justify-center gap-2 cursor-pointer relative z-10 ${loading || authLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
                             >
                                 {loading ? (
                                     <>
