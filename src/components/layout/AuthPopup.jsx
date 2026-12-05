@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, Sparkles, CheckCircle2, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 
@@ -76,32 +75,31 @@ const AuthPopup = () => {
     if (!isOpen) return null;
 
     return (
-        <AnimatePresence>
-            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
-                {/* Backdrop Overlay */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={handleClose}
-                    className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-                />
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+            {/* Backdrop Overlay */}
+            <div
+                onClick={handleClose}
+                className="fixed inset-0 bg-black/60"
+            />
 
-                {/* Modal Container */}
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    transition={{ type: 'spring', duration: 0.5 }}
-                    className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-gray-100 min-h-[500px]"
+            {/* Modal Container */}
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative z-10 w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-gray-100 min-h-[500px]"
+            >
+                {/* Close Button */}
+                <button
+                    type="button"
+                    aria-label="Close popup"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleClose();
+                    }}
+                    className="absolute right-4 top-4 z-30 p-2.5 rounded-full bg-white hover:bg-gray-100 text-gray-700 hover:text-black transition-colors shadow-md cursor-pointer"
                 >
-                    {/* Close Button */}
-                    <button
-                        onClick={handleClose}
-                        className="absolute right-4 top-4 z-10 p-2 rounded-full bg-white/80 hover:bg-gray-100 text-gray-500 hover:text-gray-800 transition-colors shadow-md md:shadow-none"
-                    >
-                        <X size={20} />
-                    </button>
+                    <X size={20} />
+                </button>
 
                     {/* Left Panel: Botanical Wellness Banner (Hidden on Mobile) */}
                     <div className="hidden md:flex md:w-1/2 bg-gradient-to-br from-ayur-green via-[#225736] to-ayur-olive p-10 flex-col justify-between text-white relative overflow-hidden">
@@ -303,9 +301,8 @@ const AuthPopup = () => {
                             </div>
                         )}
                     </div>
-                </motion.div>
+                </div>
             </div>
-        </AnimatePresence>
     );
 };
 

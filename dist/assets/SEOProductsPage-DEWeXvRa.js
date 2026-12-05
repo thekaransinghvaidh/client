@@ -1,0 +1,1 @@
+import{j as t}from"./vendor-animation-zTELMsfP.js";import"./vendor-icons-CHNy3khy.js";import r from"./SEOManagement-D7SRhaam.js";import"./index-g59CROJQ.js";const a=()=>t.jsx(r,{});export{a as default};

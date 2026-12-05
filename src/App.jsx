@@ -7,17 +7,19 @@ import { AuthProvider } from './context/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { PixelProvider } from './context/PixelProvider';
 
-// Common Components for initial load
-import Home from './pages/Home'; // Home stays for faster LCP
+// Common & High-Traffic Public Pages (eagerly loaded for instant navigation without lag)
+import Home from './pages/Home';
+import Shop from './pages/Shop';
+import ProductDetails from './pages/ProductDetails';
+import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import BlogsPage from './pages/BlogsPage';
+import BlogDetailPage from './pages/BlogDetailPage';
 
-// Lazy Pages
-const Shop = lazy(() => import('./pages/Shop'));
-const ProductDetails = lazy(() => import('./pages/ProductDetails'));
+// Secondary Lazy Pages
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const MyAccount = lazy(() => import('./pages/MyAccount'));
-const CartPage = lazy(() => import('./pages/CartPage'));
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const BookAppointment = lazy(() => import('./pages/BookAppointment'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 const ContactUs = lazy(() => import('./pages/ContactUs'));
@@ -48,8 +50,6 @@ const Banners = lazy(() => import('./pages/admin/Banners'));
 const SEOManagement = lazy(() => import('./pages/admin/SEOManagement'));
 const AdminBlogs = lazy(() => import('./pages/admin/Blogs'));
 const AdminBlogForm = lazy(() => import('./pages/admin/BlogForm'));
-const BlogsPage = lazy(() => import('./pages/BlogsPage'));
-const BlogDetailPage = lazy(() => import('./pages/BlogDetailPage'));
 
 const AdminRoute = lazy(() => import('./components/admin/AdminRoute'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
