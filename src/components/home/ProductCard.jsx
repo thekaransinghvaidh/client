@@ -10,6 +10,7 @@ const ProductCard = ({ product }) => {
     const { addToCart } = useContext(CartContext);
     const [imageError, setImageError] = useState(false);
     const [quantity, setQuantity] = useState(1);
+    const [added, setAdded] = useState(false);
 
     // Reconcile property names
     const id = product.slug || product._id || product.id;
@@ -31,13 +32,17 @@ const ProductCard = ({ product }) => {
     const mrp = selectedPack?.mrp || 0;
     const discount = selectedPack.discount || (mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0);
 
-    const handleAddToCart = () => {
-        console.log('[Meta Pixel] AddToCart button clicked');
-
+    const handleAddToCart = (e) => {
+        if (e) e.stopPropagation();
         addToCart(product, selectedPack, quantity);
-        console.log('[Meta Pixel] Cart updated successfully');
+        setAdded(true);
+        setTimeout(() => setAdded(false), 1500);
 
-        metaPixelService.trackAddToCart(product, quantity, selectedPack?.sellingPrice || price);
+        try {
+            metaPixelService.trackAddToCart(product, quantity, selectedPack?.sellingPrice || price);
+        } catch (err) {
+            console.warn('Pixel trackAddToCart skipped:', err);
+        }
     };
 
     return (
@@ -143,10 +148,11 @@ const ProductCard = ({ product }) => {
 
                         {/* Add to Cart Button */}
                         <button
+                            type="button"
                             onClick={handleAddToCart}
-                            className="w-full bg-[#419463] hover:bg-[#357a52] text-white h-8 sm:h-11 rounded-lg sm:rounded-xl text-[10px] sm:text-[12px] font-black uppercase tracking-tight transition-all active:scale-[0.98] shadow-xs"
+                            className={`w-full ${added ? 'bg-emerald-800' : 'bg-[#419463] hover:bg-[#357a52]'} text-white h-8 sm:h-11 rounded-lg sm:rounded-xl text-[10px] sm:text-[12px] font-black uppercase tracking-tight transition-all active:scale-[0.98] shadow-xs cursor-pointer`}
                         >
-                            ADD TO CART
+                            {added ? 'ADDED ✓' : 'ADD TO CART'}
                         </button>
                     </div>
                 </div>

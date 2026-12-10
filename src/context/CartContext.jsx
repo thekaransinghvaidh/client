@@ -31,15 +31,13 @@ export const CartProvider = ({ children }) => {
             // Check if item with same product ID AND same pack name exists
             const existItem = prevItems.find((x) => x.product === product._id && x.pack?.name === selectedPack?.name);
 
-            if (existItem) {
-                // Update quantity
-                return prevItems.map((x) =>
+            const nextItems = existItem
+                ? prevItems.map((x) =>
                     x.product === product._id && x.pack?.name === selectedPack?.name
-                        ? { ...x, qty: x.qty + qty } // Just add qty, or replace? Usually add.
+                        ? { ...x, qty: x.qty + qty }
                         : x
-                );
-            } else {
-                return [...prevItems, {
+                )
+                : [...prevItems, {
                     product: product._id,
                     name: product.name,
                     category: typeof product.category === 'object' ? product.category.name : (product.category || 'Ayurvedic Products'),
@@ -48,21 +46,34 @@ export const CartProvider = ({ children }) => {
                     pack: selectedPack,
                     qty
                 }];
+
+            try {
+                localStorage.setItem('cartItems', JSON.stringify(nextItems));
+            } catch (e) {
+                console.error('Error saving cart to localStorage:', e);
             }
+            return nextItems;
         });
     };
 
     const removeFromCart = (productId, packName) => {
-        setCartItems((prevItems) => prevItems.filter((x) => !(x.product === productId && x.pack?.name === packName)));
+        setCartItems((prevItems) => {
+            const nextItems = prevItems.filter((x) => !(x.product === productId && x.pack?.name === packName));
+            try { localStorage.setItem('cartItems', JSON.stringify(nextItems)); } catch {}
+            return nextItems;
+        });
     };
 
     const updateQty = (productId, packName, qty) => {
-        setCartItems((prevItems) =>
-            prevItems.map(x => (x.product === productId && x.pack?.name === packName) ? { ...x, qty: Number(qty) } : x)
-        );
+        setCartItems((prevItems) => {
+            const nextItems = prevItems.map(x => (x.product === productId && x.pack?.name === packName) ? { ...x, qty: Number(qty) } : x);
+            try { localStorage.setItem('cartItems', JSON.stringify(nextItems)); } catch {}
+            return nextItems;
+        });
     }
 
     const clearCart = () => {
+        try { localStorage.setItem('cartItems', JSON.stringify([])); } catch {}
         setCartItems([]);
     };
 
