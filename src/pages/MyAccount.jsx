@@ -213,13 +213,13 @@ const MyAccount = () => {
                                                 <p className="text-gray-400 text-sm max-w-sm mx-auto leading-relaxed font-medium mb-10">
                                                     You haven't placed any orders yet. Discover our time-tested Ayurvedic formulations to start your transformation.
                                                 </p>
-                                                <Link
-                                                    to="/ayurvedic-products"
-                                                    className="relative group bg-ayur-green text-white px-12 py-4 rounded-2xl font-bold text-sm lg:text-base hover:bg-ayur-olive transition-all shadow-2xl shadow-ayur-green/20"
+                                                <a
+                                                    href="/ayurvedic-products"
+                                                    className="relative group bg-ayur-green text-white px-12 py-4 rounded-2xl font-bold text-sm lg:text-base hover:bg-ayur-olive transition-all shadow-2xl shadow-ayur-green/20 inline-block"
                                                 >
                                                     Start Your First Order
                                                     <div className="absolute inset-0 bg-white/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                                                </Link>
+                                                </a>
                                             </>
                                         )}
                                     </div>
