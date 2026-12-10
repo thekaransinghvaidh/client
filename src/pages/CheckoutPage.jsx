@@ -67,9 +67,10 @@ const CheckoutPage = () => {
 
     const handleRazorpayPayment = async (orderData) => {
         try {
-            // Create Razorpay Order on server
+            // Create Razorpay Order on server (send orderItems for server-side price verification)
             const { data: razorpayOrder } = await api.post('/payment/order', {
-                amount: total
+                amount: total,
+                orderItems: orderData.orderItems
             });
 
             const options = {
