@@ -22,7 +22,7 @@ const Login = () => {
         setError('');
         try {
             await login(formData.email, formData.password);
-            navigate('/account');
+            window.location.href = '/account';
         } catch (err) {
             setError(err.response?.data?.message || err.message || 'Login failed. Please try again.');
         } finally {

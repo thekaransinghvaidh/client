@@ -41,7 +41,7 @@ const Register = () => {
                 method: 'Email & Phone',
                 name: formData.name
             });
-            navigate('/account');
+            window.location.href = '/account';
         } catch (err) {
             setError(err.response?.data?.message || err.message || 'Registration failed. Please try again.');
         } finally {
