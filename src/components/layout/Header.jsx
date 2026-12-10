@@ -98,14 +98,14 @@ const Header = () => {
         if (!q) return;
         setIsSearchOpen(false);
         setIsMobileMenuOpen(false);
-        navigate(`/ayurvedic-products?s=${encodeURIComponent(q)}`);
+        window.location.href = `/ayurvedic-products?s=${encodeURIComponent(q)}`;
     };
 
     const handleSelectProduct = (product) => {
         setIsSearchOpen(false);
         setIsMobileMenuOpen(false);
         const targetId = product.slug || product._id || product.id;
-        navigate(`/product/${targetId}`);
+        window.location.href = `/product/${targetId}`;
     };
 
     const handleSelectTag = (tag) => {
@@ -442,7 +442,7 @@ const Header = () => {
                                                     type="button"
                                                     onClick={() => {
                                                         setIsSearchOpen(false);
-                                                        navigate('/ayurvedic-products');
+                                                        window.location.href = '/ayurvedic-products';
                                                     }}
                                                     className="px-5 py-2.5 bg-ayur-green text-white rounded-xl text-xs font-bold hover:bg-ayur-olive transition-colors shadow-sm inline-flex items-center gap-2"
                                                 >
