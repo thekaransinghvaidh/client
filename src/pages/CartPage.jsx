@@ -123,7 +123,7 @@ const CartPage = () => {
                                     } catch (err) {
                                         console.warn('Pixel trackInitiateCheckout skipped:', err);
                                     }
-                                    navigate('/checkout');
+                                    window.location.href = '/checkout';
                                 }}
                                 className="w-full bg-emerald-700 text-white py-3 rounded-lg font-bold hover:bg-emerald-800 transition flex items-center justify-center gap-2 cursor-pointer relative z-10"
                             >
