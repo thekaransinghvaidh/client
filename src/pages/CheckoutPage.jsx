@@ -120,7 +120,7 @@ const CheckoutPage = () => {
 
                             isRedirecting.current = true;
                             clearCart();
-                            window.location.href = `/order-success/${createdOrder._id}`;
+                            window.location.href = `/order-success?id=${createdOrder._id}`;
                         }
                     } catch (err) {
                         console.error('Payment/Order Error:', err);
@@ -215,7 +215,7 @@ const CheckoutPage = () => {
                 const { data: createdOrder } = await api.post('/orders', orderData);
                 isRedirecting.current = true;
                 clearCart();
-                window.location.href = `/order-success/${createdOrder._id}`;
+                window.location.href = `/order-success?id=${createdOrder._id}`;
             } catch (error) {
                 console.error(error);
                 alert('Error placing order. Please try again.');

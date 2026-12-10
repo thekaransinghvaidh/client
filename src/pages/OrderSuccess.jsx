@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import api, { getAssetUrl } from '../api/api';
 import { resolveProductImage } from '../utils/productImages';
 import { CheckCircle, Truck, CreditCard, Headphones, Download, ChevronRight } from 'lucide-react';
@@ -7,7 +7,9 @@ import SEO from '../components/seo/SEO';
 import { metaPixelService } from '../services/metaPixel';
 
 const OrderSuccess = () => {
-    const { id } = useParams();
+    const { id: paramId } = useParams();
+    const location = useLocation();
+    const id = paramId || new URLSearchParams(location.search).get('id');
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -24,7 +26,8 @@ const OrderSuccess = () => {
             }
         };
 
-        fetchOrder();
+        if (id) fetchOrder();
+        else { setError('Order ID not found'); setLoading(false); }
     }, [id]);
 
     useEffect(() => {
