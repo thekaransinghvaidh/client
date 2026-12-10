@@ -23,6 +23,7 @@ const EXTRA_PUBLIC_ROUTES = [
     '/login',
     '/register',
     '/forgot-password',
+    '/account',
     '/cart',
     '/checkout'
 ];
