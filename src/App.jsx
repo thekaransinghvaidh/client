@@ -7,7 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { PixelProvider } from './context/PixelProvider';
 
-// Common & High-Traffic Public Pages (eagerly loaded for instant navigation without lag)
+// Common & High-Traffic Public Pages (eagerly loaded for instant navigation without chunk errors)
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetails from './pages/ProductDetails';
@@ -15,27 +15,25 @@ import CartPage from './pages/CartPage';
 import CheckoutPage from './pages/CheckoutPage';
 import BlogsPage from './pages/BlogsPage';
 import BlogDetailPage from './pages/BlogDetailPage';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import MyAccount from './pages/MyAccount';
+import BookAppointment from './pages/BookAppointment';
+import AboutUs from './pages/AboutUs';
+import ContactUs from './pages/ContactUs';
+import OrderSuccess from './pages/OrderSuccess';
+import ForgotPassword from './pages/ForgotPassword';
+import NotFound from './pages/NotFound';
+import FAQ from './pages/FAQ';
+import OrderTracking from './pages/OrderTracking';
+import PatientReports from './pages/PatientReports';
 
-// Secondary Lazy Pages
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const MyAccount = lazy(() => import('./pages/MyAccount'));
-const BookAppointment = lazy(() => import('./pages/BookAppointment'));
-const AboutUs = lazy(() => import('./pages/AboutUs'));
-const ContactUs = lazy(() => import('./pages/ContactUs'));
-const OrderSuccess = lazy(() => import('./pages/OrderSuccess'));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-const FAQ = lazy(() => import('./pages/FAQ'));
-const OrderTracking = lazy(() => import('./pages/OrderTracking'));
-
-// Policy Pages
+// Policy Pages (Lazy)
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Disclaimer = lazy(() => import('./pages/Disclaimer'));
 const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'));
 const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'));
 const RefundCancellation = lazy(() => import('./pages/RefundCancellation'));
-const PatientReports = lazy(() => import('./pages/PatientReports'));
 
 // Admin Pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
