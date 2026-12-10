@@ -115,7 +115,7 @@ api.interceptors.response.use((r) => {
         return api.request(e.config);
     }
 
-    if (status === 401 && !window.location.pathname.includes("/login")) {
+    if (status === 401 && !window.location.pathname.includes("/login") && !window.location.pathname.includes("/order-success")) {
         localStorage.removeItem("userInfo");
         window.location.href = window.location.pathname.includes("/admin") ? "/admin/login" : "/login";
     }
