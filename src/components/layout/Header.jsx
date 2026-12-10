@@ -116,9 +116,9 @@ const Header = () => {
     return (
         <>
             <header
-                className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${isScrolled
-                    ? 'bg-white/95 backdrop-blur-md shadow-lg py-3'
-                    : 'bg-white/80 backdrop-blur-sm py-4 border-b border-gray-100'
+                className={`fixed top-0 left-0 w-full z-50 transition-shadow duration-200 ${isScrolled
+                    ? 'bg-white shadow-lg py-3'
+                    : 'bg-white py-4 border-b border-gray-100'
                     }`}
             >
                 <div className="container mx-auto px-4 md:px-8 flex justify-between items-center">
@@ -136,10 +136,14 @@ const Header = () => {
                             <Link
                                 key={link.name}
                                 to={link.path}
-                                className="relative text-gray-700 hover:text-ayur-green transition-colors font-semibold text-sm tracking-wide group"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    navigate(link.path);
+                                }}
+                                className="relative text-gray-700 hover:text-ayur-green transition-colors font-semibold text-sm tracking-wide group cursor-pointer"
                             >
                                 {link.name}
-                                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-ayur-green transition-all duration-300 group-hover:w-full"></span>
+                                <span className="pointer-events-none absolute -bottom-1 left-0 w-0 h-0.5 bg-ayur-green transition-all duration-300 group-hover:w-full"></span>
                             </Link>
                         ))}
                     </nav>
