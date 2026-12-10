@@ -1,0 +1,1 @@
+import{j as e}from"./vendor-animation-j40x5k0U.js";import"./vendor-icons-C80h8M3A.js";import{N as r,O as o}from"./index-Clt177MQ.js";const m=()=>{let t=null;try{t=JSON.parse(localStorage.getItem("userInfo"))}catch{}return t&&t.isSEO&&!t.isAdmin?e.jsx(r,{to:"/seo/dashboard",replace:!0}):t&&t.isAdmin?e.jsx(o,{}):e.jsx(r,{to:"/admin/login",replace:!0})};export{m as default};

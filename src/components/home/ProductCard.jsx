@@ -51,13 +51,13 @@ const ProductCard = ({ product }) => {
             )}
 
             {/* Image Container */}
-            <Link to={`/product/${id}`} className="relative w-full aspect-[4/5] overflow-hidden bg-white block">
+            <a href={`/product/${id}`} className="relative w-full aspect-[4/5] overflow-hidden bg-white block">
                 <img loading="lazy" src={imageError ? '/logo.png' : image}
                     alt={`Ayurvedic Product - ${name} | The Karan Singh Vaidh`}
                     onError={() => setImageError(true)}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 p-2 sm:p-4"
                 />
-            </Link>
+            </a>
 
             {/* Content */}
             <div className="p-2.5 sm:p-4 flex flex-col flex-grow text-center">
@@ -73,11 +73,11 @@ const ProductCard = ({ product }) => {
                     </div>
 
                     {/* Title */}
-                    <Link to={`/product/${id}`} className="block">
+                    <a href={`/product/${id}`} className="block">
                         <h3 className="font-bold text-[13px] sm:text-[15px] md:text-[16px] text-[#1A3C34] mb-0.5 sm:mb-1 line-clamp-1 group-hover:text-ayur-gold transition-colors">
                             {name}
                         </h3>
-                    </Link>
+                    </a>
 
                     {/* Tags */}
                     <p className="text-[10px] sm:text-[11px] text-gray-400 font-medium tracking-tight mb-2 sm:mb-3 line-clamp-1">
