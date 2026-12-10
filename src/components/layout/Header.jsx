@@ -133,18 +133,14 @@ const Header = () => {
                     {/* Desktop Nav */}
                     <nav className="hidden md:flex items-center space-x-10 order-3">
                         {navLinks.map((link) => (
-                            <Link
+                            <a
                                 key={link.name}
-                                to={link.path}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    navigate(link.path);
-                                }}
+                                href={link.path}
                                 className="relative text-gray-700 hover:text-ayur-green transition-colors font-semibold text-sm tracking-wide group cursor-pointer"
                             >
                                 {link.name}
                                 <span className="pointer-events-none absolute -bottom-1 left-0 w-0 h-0.5 bg-ayur-green transition-all duration-300 group-hover:w-full"></span>
-                            </Link>
+                            </a>
                         ))}
                     </nav>
 
@@ -188,24 +184,24 @@ const Header = () => {
                                 </button>
                             </div>
                         ) : (
-                            <Link
-                                to="/login"
+                            <a
+                                href="/login"
                                 className="hidden md:flex items-center gap-2 text-gray-700 hover:text-ayur-green transition-colors bg-gray-100 hover:bg-ayur-beige/30 px-4 py-2 rounded-full font-semibold text-sm"
                             >
                                 <User size={18} strokeWidth={2} />
                                 <span>Login</span>
-                            </Link>
+                            </a>
                         )}
 
                         {/* Cart Link */}
-                        <Link to="/cart" className="relative text-gray-700 hover:text-ayur-green transition-colors p-1" aria-label="Shopping Cart">
+                        <a href="/cart" className="relative text-gray-700 hover:text-ayur-green transition-colors p-1" aria-label="Shopping Cart">
                             <ShoppingBag size={23} strokeWidth={2} />
                             {cartItems.length > 0 && (
                                 <span className="absolute -top-2 -right-2 bg-ayur-green text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-lg animate-in zoom-in duration-300">
                                     {cartItems.reduce((acc, item) => acc + item.qty, 0)}
                                 </span>
                             )}
-                        </Link>
+                        </a>
                     </div>
                 </div>
 
