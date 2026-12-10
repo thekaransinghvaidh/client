@@ -336,9 +336,9 @@ const Hero = () => {
                                         {SlideImageContent}
                                     </a>
                                 ) : (
-                                    <Link to={slide.link} className="block w-full outline-none cursor-pointer">
+                                    <a href={slide.link} className="block w-full outline-none cursor-pointer">
                                         {SlideImageContent}
-                                    </Link>
+                                    </a>
                                 )
                             ) : (
                                 SlideImageContent

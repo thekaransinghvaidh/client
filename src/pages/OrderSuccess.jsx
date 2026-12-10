@@ -20,6 +20,13 @@ const OrderSuccess = () => {
                 const { data } = await api.get(`/orders/${id}`);
                 setOrder(data);
             } catch (err) {
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem('lastOrder') || 'null');
+                    if (cached && cached._id === id) {
+                        setOrder(cached);
+                        return;
+                    }
+                } catch {}
                 setError(err.response?.data?.message || err.message);
             } finally {
                 setLoading(false);
