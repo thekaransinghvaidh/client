@@ -1,0 +1,1 @@
+import{j as o}from"./vendor-animation-j40x5k0U.js";import"./vendor-icons-C80h8M3A.js";import{O as r,N as s}from"./index-8KzvkCm2.js";const u=()=>{const t=localStorage.getItem("seoUserInfo")||localStorage.getItem("userInfo");let e=null;try{t&&(e=JSON.parse(t))}catch{}return e&&(e.isSEO||e.isAdmin||e.token)?o.jsx(r,{}):o.jsx(s,{to:"/seo/login",replace:!0})};export{u as default};

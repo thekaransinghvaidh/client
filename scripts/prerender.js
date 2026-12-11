@@ -17,7 +17,7 @@ const CLIENT_ROOT = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(CLIENT_ROOT, 'dist');
 const PUBLIC_DIR = path.join(CLIENT_ROOT, 'public');
 const DOM_CACHE_FILE = path.join(__dirname, 'ssg-dom-cache.json');
-const SITE_URL = 'https://thekaransinghvaidh.com';
+const SITE_URL = 'https://karansinghvaidh.com';
 
 const EXTRA_PUBLIC_ROUTES = [
     '/login',

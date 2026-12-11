@@ -358,10 +358,10 @@ const ProductDetails = () => {
                         "@graph": [
                             {
                                 "@type": "Organization",
-                                "@id": "https://thekaransinghvaidh.com/#organization",
+                                "@id": "https://karansinghvaidh.com/#organization",
                                 "name": "Karan Singh Vaidh",
-                                "url": "https://thekaransinghvaidh.com/",
-                                "logo": "https://thekaransinghvaidh.com/thekaransinghvaidh-logo.webp",
+                                "url": "https://karansinghvaidh.com/",
+                                "logo": "https://karansinghvaidh.com/thekaransinghvaidh-logo.webp",
                                 "sameAs": [
                                     "https://www.youtube.com/c/karansinghvaidhhp",
                                     "https://www.facebook.com/AncientAyurvedas.org/",
@@ -378,9 +378,9 @@ const ProductDetails = () => {
                             },
                             {
                                 "@type": "MedicalBusiness",
-                                "@id": "https://thekaransinghvaidh.com/#localbusiness",
+                                "@id": "https://karansinghvaidh.com/#localbusiness",
                                 "name": "Karan Singh Vaidh Ayurvedic Hospital",
-                                "image": "https://thekaransinghvaidh.com/thekaransinghvaidh-logo.webp",
+                                "image": "https://karansinghvaidh.com/thekaransinghvaidh-logo.webp",
                                 "address": {
                                     "@type": "PostalAddress",
                                     "streetAddress": "Radhasoami Satsang Ghar Road, Rebuan, Deoghat, Anji",
@@ -396,11 +396,11 @@ const ProductDetails = () => {
                             },
                             {
                                 "@type": "Person",
-                                "@id": "https://thekaransinghvaidh.com/#doctor",
+                                "@id": "https://karansinghvaidh.com/#doctor",
                                 "name": "Karan Singh Vaidh",
                                 "jobTitle": "Ayurvedic Doctor",
                                 "worksFor": {
-                                    "@id": "https://thekaransinghvaidh.com/#organization"
+                                    "@id": "https://karansinghvaidh.com/#organization"
                                 },
                                 "description": "Experienced Ayurvedic doctor specializing in chronic disease treatment using natural herbal formulations.",
                                 "address": {
@@ -412,37 +412,37 @@ const ProductDetails = () => {
                             },
                             {
                                 "@type": "WebSite",
-                                "@id": "https://thekaransinghvaidh.com/#website",
-                                "url": "https://thekaransinghvaidh.com/",
+                                "@id": "https://karansinghvaidh.com/#website",
+                                "url": "https://karansinghvaidh.com/",
                                 "name": "Karan Singh Vaidh Ayurveda",
                                 "publisher": {
-                                    "@id": "https://thekaransinghvaidh.com/#organization"
+                                    "@id": "https://karansinghvaidh.com/#organization"
                                 },
                                 "potentialAction": {
                                     "@type": "SearchAction",
-                                    "target": "https://thekaransinghvaidh.com/ayurvedic-products?s={search_term_string}",
+                                    "target": "https://karansinghvaidh.com/ayurvedic-products?s={search_term_string}",
                                     "query-input": "required name=search_term_string"
                                 }
                             },
                             {
                                 "@type": "WebPage",
-                                "@id": "https://thekaransinghvaidh.com/#webpage",
+                                "@id": "https://karansinghvaidh.com/#webpage",
                                 "url": window.location.href,
                                 "name": product.metaTitle || product.name,
                                 "isPartOf": {
-                                    "@id": "https://thekaransinghvaidh.com/#website"
+                                    "@id": "https://karansinghvaidh.com/#website"
                                 },
                                 "about": {
-                                    "@id": "https://thekaransinghvaidh.com/#organization"
+                                    "@id": "https://karansinghvaidh.com/#organization"
                                 },
                                 "primaryImageOfPage": {
                                     "@type": "ImageObject",
-                                    "url": "https://thekaransinghvaidh.com/banner1-web.webp"
+                                    "url": "https://karansinghvaidh.com/banner1-web.webp"
                                 }
                             },
                             {
                                 "@type": "FAQPage",
-                                "@id": "https://thekaransinghvaidh.com/#faq",
+                                "@id": "https://karansinghvaidh.com/#faq",
                                 "mainEntity": [
                                     {
                                         "@type": "Question",
@@ -499,13 +499,13 @@ const ProductDetails = () => {
                                         "@type": "ListItem",
                                         "position": 1,
                                         "name": "Home",
-                                        "item": "https://thekaransinghvaidh.com/"
+                                        "item": "https://karansinghvaidh.com/"
                                     },
                                     {
                                         "@type": "ListItem",
                                         "position": 2,
                                         "name": "Products",
-                                        "item": "https://thekaransinghvaidh.com/ayurvedic-products"
+                                        "item": "https://karansinghvaidh.com/ayurvedic-products"
                                     },
                                     {
                                         "@type": "ListItem",

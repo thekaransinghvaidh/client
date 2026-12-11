@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const CACHE_FILE = path.join(__dirname, 'ssg-data-cache.json');
-const SITE_URL = 'https://thekaransinghvaidh.com';
+const SITE_URL = 'https://karansinghvaidh.com';
 const REMOTE_API = 'https://server-pevq.onrender.com/api';
 const LOCAL_API = 'http://localhost:5000/api';
 

@@ -11,8 +11,8 @@ const SEO = ({ title, description, url, image, keywords, children, exact = false
   
   // Use provided url or fallback to current pathname
   const currentPath = url || location.pathname;
-  const siteUrl = `https://thekaransinghvaidh.com${currentPath.startsWith('/') ? currentPath : '/' + currentPath}`;
-  const siteImage = image || 'https://thekaransinghvaidh.com/logo.png';
+  const siteUrl = `https://karansinghvaidh.com${currentPath.startsWith('/') ? currentPath : '/' + currentPath}`;
+  const siteImage = image || 'https://karansinghvaidh.com/logo.png';
 
   useEffect(() => {
     document.title = siteTitle;

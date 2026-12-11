@@ -367,7 +367,7 @@ const Shop = ({ defaultCategory }) => {
                                 "@type": "ListItem",
                                 "position": 1,
                                 "name": "Home",
-                                "item": "https://thekaransinghvaidh.com/"
+                                "item": "https://karansinghvaidh.com/"
                             },
                             {
                                 "@type": "ListItem",

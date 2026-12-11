@@ -69,7 +69,7 @@ const AuthPopup = () => {
     const handleSignUpRedirect = () => {
         setHasBeenClosed(true);
         setIsOpen(false);
-        navigate('/register');
+        window.location.href = '/register';
     };
 
     if (!isOpen) return null;
@@ -224,7 +224,7 @@ const AuthPopup = () => {
                                             <label className="block text-xs font-semibold text-gray-600">Password</label>
                                             <button
                                                 type="button"
-                                                onClick={() => { handleClose(); navigate('/forgot-password'); }}
+                                                onClick={() => { handleClose(); window.location.href = '/forgot-password'; }}
                                                 className="text-[11px] text-ayur-olive hover:underline"
                                             >
                                                 Forgot?
