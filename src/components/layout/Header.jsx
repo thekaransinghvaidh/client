@@ -123,12 +123,12 @@ const Header = () => {
             >
                 <div className="container mx-auto px-4 md:px-8 flex justify-between items-center">
                     {/* Logo */}
-                    <Link to="/" className="flex-shrink-0 order-1 md:order-2">
+                    <a href="/" className="flex-shrink-0 order-1 md:order-2">
                         <img loading="lazy" src={logo}
                             alt="The Karan Singh Vaidh"
                             className="h-10 md:h-14 max-w-[140px] md:max-w-none object-contain transition-all duration-300 hover:scale-105"
                         />
-                    </Link>
+                    </a>
 
                     {/* Desktop Nav */}
                     <nav className="hidden md:flex items-center space-x-10 order-3">
