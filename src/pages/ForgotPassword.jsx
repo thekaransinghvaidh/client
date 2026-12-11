@@ -239,9 +239,9 @@ const ForgotPassword = () => {
                     )}
 
                     <div className="text-center pt-4 border-t border-gray-100">
-                        <Link to="/login" className="text-sm font-medium text-gray-500 hover:text-ayur-green flex items-center justify-center gap-1">
+                        <a href="/login" className="text-sm font-medium text-gray-500 hover:text-ayur-green flex items-center justify-center gap-1">
                             Back to Sign In
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </div>

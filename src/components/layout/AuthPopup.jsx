@@ -30,6 +30,7 @@ const AuthPopup = () => {
         if (
             path.includes('/login') || 
             path.includes('/register') || 
+            path.includes('/forgot-password') || 
             path.includes('/admin') ||
             path.includes('/checkout')
         ) {
